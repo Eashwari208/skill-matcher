@@ -5,6 +5,7 @@ import requests
 
 app = Flask(__name__)
 
+
 # Home page → Student registration
 @app.route('/')
 def index():
@@ -24,10 +25,11 @@ def register():
         with get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
-    "INSERT INTO Students (name,email,skills,interests,password) VALUES (?, ?, ?, ?, ?)",
-    (name, email, skills, interests, password)
-)
+                "INSERT INTO Students (name, email, skills, interests, password) VALUES (?, ?, ?, ?, ?)",
+                (name, email, skills, interests, password)
+            )
             conn.commit()
+
     except Exception as e:
         return f"Error inserting student: {e}"
 
@@ -44,7 +46,10 @@ def dashboard():
         cursor = conn.cursor()
 
         # Get student data
-        cursor.execute("SELECT student_id, skills FROM Students WHERE email=?", (email,))
+        cursor.execute(
+            "SELECT student_id, skills FROM Students WHERE email=?",
+            (email,)
+        )
         student = cursor.fetchone()
 
         if not student:
@@ -52,7 +57,6 @@ def dashboard():
 
         student_id, student_skills = student
 
-        # Safety check
         if not student_skills:
             student_skills = ""
 
@@ -65,34 +69,28 @@ def dashboard():
     projects = []
     courses = []
 
+    # ✅ FIXED LOOP (MAIN BUG FIX)
     for title, type_, opp_skills in opportunities:
+
         result = analyze_match(student_skills, opp_skills)
 
-    item = {
-        'title': title,
-        'score': result['score'],
-        'matched': result['matched'],
-        'missing': result['missing']
-    }
+        item = {
+            'title': title,
+            'score': result['score'],
+            'matched': result['matched'],
+            'missing': result['missing']
+        }
 
-    t = type_.strip().lower()
+        t = type_.strip().lower()
 
-    if t == 'internship' or t == 'job':
-        internships.append(item)
-    elif t == 'project':
-        projects.append(item)
-    elif t == 'course':
-        courses.append(item)
-
-        # Categorization
-        if type_.lower() in ['internship', 'job']:
+        if t in ['internship', 'job']:
             internships.append(item)
-        elif type_.lower() == 'project':
+        elif t == 'project':
             projects.append(item)
-        elif type_.lower() == 'course':
+        elif t == 'course':
             courses.append(item)
 
-    # Sort each category
+    # Sort by best match
     internships.sort(key=lambda x: x['score'], reverse=True)
     projects.sort(key=lambda x: x['score'], reverse=True)
     courses.sort(key=lambda x: x['score'], reverse=True)
@@ -105,6 +103,9 @@ def dashboard():
         email=email,
         query=query
     )
+
+
+# Login route
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -125,6 +126,9 @@ def login():
             return "Invalid credentials"
 
     return render_template('login.html')
+
+
+# Simple chatbot
 @app.route('/chat', methods=['POST'])
 def chat():
     user_msg = request.form['message'].lower()
@@ -139,9 +143,8 @@ def chat():
     return {"reply": reply}
 
 
+# Initialize DB data
 def initialize_data():
-    from db_config import get_connection
-
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT COUNT(*) FROM Opportunities")
@@ -149,7 +152,9 @@ def initialize_data():
 
         if count == 0:
             print("Adding default opportunities...")
-            # call your insert logic here
+            # Add your insert queries here
+
+
 if __name__ == '__main__':
     initialize_data()
     app.run(debug=True)
