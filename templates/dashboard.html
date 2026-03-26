@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-4">
+
+    <!-- 🔍 Search -->
+    <form method="GET" action="/dashboard" class="mb-4">
+        <input type="hidden" name="email" value="{{ email }}">
+        <div class="input-group">
+            <input type="text" class="form-control" name="query" placeholder="Search opportunities..." value="{{ query }}">
+            <button class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
+    <!-- Title -->
+    <h1 class="text-center mb-4">🚀 AI Career Recommendations</h1>
+
+    <!-- 💼 Internships -->
+    <h3 class="mb-3">💼 Internships & Jobs</h3>
+    <table class="table table-bordered table-hover shadow">
+        <thead class="table-dark">
+            <tr>
+                <th>Opportunity</th>
+                <th>Match %</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for item in internships %}
+        <tr {% if loop.index <= 3 %} class="table-success fw-bold" {% endif %}>
+            <td>
+                {{ item.title }}
+                {% if loop.index == 1 %}
+                    🏆 Best Match
+                {% endif %}
+            </td>
+            <td>
+                <div class="progress">
+                    <div class="progress-bar bg-success" data-width="{{ item.score }}"></div>
+                </div>
+                {{ item.score }}%
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- 🛠 Projects -->
+    <h3 class="mb-3 mt-5">🛠 Recommended Projects</h3>
+    <table class="table table-bordered table-hover shadow">
+        <thead class="table-dark">
+            <tr>
+                <th>Project</th>
+                <th>Match %</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for item in projects %}
+        <tr {% if loop.index <= 3 %} class="table-success fw-bold" {% endif %}>
+            <td>
+                {{ item.title }}
+                {% if loop.index == 1 %}
+                    🏆 Best Match
+                {% endif %}
+            </td>
+            <td>
+                <div class="progress">
+                    <div class="progress-bar bg-success" data-width="{{ item.score }}"></div>
+                </div>
+                {{ item.score }}%
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- 📚 Courses -->
+    <h3 class="mb-3 mt-5">📚 Learning Resources</h3>
+    <table class="table table-bordered table-hover shadow">
+        <thead class="table-dark">
+            <tr>
+                <th>Course</th>
+                <th>Match %</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for item in courses %}
+        <tr {% if loop.index <= 3 %} class="table-success fw-bold" {% endif %}>
+            <td>
+                {{ item.title }}
+                {% if loop.index == 1 %}
+                    🏆 Best Match
+                {% endif %}
+            </td>
+            <td>
+                <div class="progress">
+                    <div class="progress-bar bg-success" data-width="{{ item.score }}"></div>
+                </div>
+                {{ item.score }}%
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+    <script>
+document.querySelectorAll('[data-width]').forEach(el => {
+    el.style.width = el.getAttribute('data-width') + '%';
+});
+</script>
+<h3>🤖 Ask AI</h3>
+<input type="text" id="msg">
+<button onclick="sendMsg()">Send</button>
+<p id="reply"></p>
+
+<script>
+function sendMsg(){
+    fetch('/chat', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'message=' + document.getElementById('msg').value
+    })
+    .then(res => res.json())
+    .then(data => document.getElementById('reply').innerText = data.reply);
+}
+</script>
+
+</body>
+</html>
